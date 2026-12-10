@@ -15,11 +15,12 @@ import { LockService } from './lock.service';
 import { SettingsComponent } from './settings.component';
 import { StateService } from './state.service';
 import { FolderTab, Tab } from './tab';
+import { WindowDotsComponent } from './window-dots.component';
 
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, FileIconComponent, ExplorerComponent, SettingsComponent, LockScreenComponent, TPipe],
+  imports: [IconComponent, FileIconComponent, ExplorerComponent, SettingsComponent, LockScreenComponent, TPipe, WindowDotsComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
   host: { '[class.dark]': 'state.dark()', '[class.light]': '!state.dark()', '[class.mica]': 'state.mica()', '[class.fullscreen]': 'state.fullscreen()' },
@@ -38,7 +39,7 @@ export class AppComponent {
     this.state.init();
     this.lock.start();
     enableCustomSelects();
-    effect(() => bridge.setChrome(this.state.dark(), this.state.mica(), this.modal()));
+    effect(() => bridge.setModal(this.modal()));
     this.watchModals();
     effect(() => { const lang = this.state.settings().language; language.set(lang); document.documentElement.lang = lang; });
     effect(() => { const root = document.documentElement; root.dataset['theme'] = this.state.dark() ? 'dark' : 'light'; root.classList.toggle('mica', this.state.mica()); });
@@ -81,6 +82,8 @@ export class AppComponent {
     if (id !== null && to !== null) { const from = this.state.tabs().findIndex(x => x.id === id); this.state.moveTab(id, to > from ? to - 1 : to); }
     this.dragEnd();
   }
+  minimizeWindow() { bridge.minimizeWindow(); }
+  closeWindow() { bridge.closeWindow(); }
   dragEnd() { this.dragTab.set(null); this.dropIndex.set(null); }
 
   menu(action: 'settings' | 'window' | 'lock' | 'about') {

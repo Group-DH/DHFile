@@ -11,6 +11,7 @@ import { join, normalize, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { changePin, idleFor, isUnlocked, lockApp, lockStatus, markActivity, setupPin, unlock, verify } from './lock';
 import { getSettings, saveSettings, settingsPath, watchSettings } from './settings';
+import { readGroupTheme, watchGroupTheme, writeGroupTheme } from './group-theme';
 import * as fsx from './fsops';
 import * as sys from './system';
 import { shellIcon, stopIcons, warmIcons } from './native-icons';
@@ -45,11 +46,6 @@ function parseArgs(argv: string[], workingDirectory: string): string | null {
 }
 
 const isDark = (s: Settings) => s.theme === 'dark' || (s.theme === 'system' && nativeTheme.shouldUseDarkColors);
-const dim = (hex: string) => { const n = parseInt(hex.slice(1, 7), 16); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * 0.55).toString(16).padStart(2, '0')).join(''); };
-const chrome = (dark: boolean, mica: boolean, modal = false) => {
-  const color = dark ? '#060709' : '#eef1f5', symbol = dark ? '#edeff2' : '#0c0e11';
-  return { color: modal ? (mica ? '#00000073' : dim(color)) : mica ? '#00000000' : color, symbolColor: modal ? dim(symbol) : symbol, height: 40 };
-};
 
 function createWindow(path: string | null) {
   const s = getSettings();
@@ -59,7 +55,7 @@ function createWindow(path: string | null) {
     width: 1240, height: 780, minWidth: 560, minHeight: 360, show: false,
     backgroundColor: mica ? '#00000000' : dark ? '#060709' : '#eef1f5',
     ...(mica ? { backgroundMaterial: 'mica' as const } : {}),
-    titleBarStyle: 'hidden', titleBarOverlay: chrome(dark, mica), icon: ICON,
+    titleBarStyle: 'hidden', icon: ICON,
     webPreferences: { preload: join(__dirname, '..', 'preload', 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
   const wc = win.webContents;
@@ -150,7 +146,7 @@ function registerIpc() {
     const before = getSettings();
     const saved = saveSettings(next);
     broadcast('settings:changed', saved);
-    if (before.theme !== saved.theme) applyTheme(saved);
+    if (before.theme !== saved.theme) { applyTheme(saved); writeGroupTheme(saved.theme); }
     return saved;
   });
   ipcMain.handle('settings:open-file', () => shell.openPath(settingsPath()));
@@ -248,10 +244,11 @@ function registerIpc() {
   ipcMain.on('link:open', (_e, url: string) => { if (/^https?:\/\//i.test(str(url))) shell.openExternal(str(url)); });
   ipcMain.on('window:new', (_e, path?: string) => createWindow(typeof path === 'string' ? path : null));
   ipcMain.on('window:close', e => winOf(e)?.close());
-  ipcMain.on('window:chrome', (e, dark: boolean, mica: boolean, modal: boolean) => {
+  ipcMain.on('window:minimize', e => winOf(e)?.minimize());
+  ipcMain.on('window:modal', (e, modal: boolean) => {
     const w = winOf(e);
     if (!w) return;
-    try { w.setTitleBarOverlay(chrome(!!dark, !!mica, !!modal)); w.setMinimizable(!modal); w.setMaximizable(!modal); w.setClosable(!modal); } catch {}
+    try { w.setMinimizable(!modal); w.setMaximizable(!modal); w.setClosable(!modal); } catch {}
   });
 
   const lockChanged = () => { if (!isUnlocked()) watchers.clearPrefix(''); broadcast('lock:changed', isUnlocked()); };
@@ -270,14 +267,28 @@ function registerIpc() {
 
 function applyTheme(s: Settings) { nativeTheme.themeSource = s.theme; }
 
+function syncGroupTheme() {
+  const shared = readGroupTheme(), s = getSettings();
+  if (!shared) writeGroupTheme(s.theme);
+  else if (shared !== s.theme) saveSettings({ ...s, theme: shared });
+}
+
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', (_e, argv, workingDirectory) => createWindow(parseArgs(argv, workingDirectory)));
   app.whenReady().then(() => {
     serve();
     registerIpc();
+    syncGroupTheme();
     applyTheme(getSettings());
-    watchSettings(s => { applyTheme(s); broadcast('settings:changed', s); });
+    watchSettings(s => { applyTheme(s); writeGroupTheme(s.theme); broadcast('settings:changed', s); });
+    watchGroupTheme(theme => {
+      const s = getSettings();
+      if (s.theme === theme) return;
+      const saved = saveSettings({ ...s, theme });
+      applyTheme(saved);
+      broadcast('settings:changed', saved);
+    });
     nativeTheme.on('updated', () => broadcast('theme:system', nativeTheme.shouldUseDarkColors));
     sys.drives().catch(() => {});
     createWindow(parseArgs(process.argv, process.cwd()));

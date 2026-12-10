@@ -61,7 +61,8 @@ export const bridge = {
   openLink: (url: string) => api.send('link:open', url),
   newWindow: (path?: string) => api.send('window:new', path),
   closeWindow: () => api.send('window:close'),
-  setChrome: (dark: boolean, mica: boolean, modal: boolean) => api.send('window:chrome', dark, mica, modal),
+  minimizeWindow: () => api.send('window:minimize'),
+  setModal: (modal: boolean) => api.send('window:modal', modal),
 
   lockStatus: (): Promise<LockStatus> => api.invoke('lock:status'),
   setupPin: (pin: string): Promise<UnlockResult> => api.invoke('lock:setup', pin),

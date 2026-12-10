@@ -24,6 +24,8 @@ const en = {
   'bar.language': 'Language',
   'bar.lightMode': 'Light mode',
   'bar.darkMode': 'Dark mode',
+  'bar.minimize': 'Minimize',
+  'bar.close': 'Close',
 
   'about.version': 'Version {v}',
   'about.by': 'Made by',
@@ -327,6 +329,8 @@ const nl: Record<TextKey, string> = {
   'bar.language': 'Taal',
   'bar.lightMode': 'Lichte modus',
   'bar.darkMode': 'Donkere modus',
+  'bar.minimize': 'Minimaliseren',
+  'bar.close': 'Sluiten',
 
   'about.version': 'Versie {v}',
   'about.by': 'Gemaakt door',
