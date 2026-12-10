@@ -5,7 +5,7 @@
 **/
 
 import { ChildProcess, spawn } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -27,8 +27,8 @@ export class PsHost {
     if (this.starting) return this.starting;
     this.starting = new Promise<boolean>(resolve => {
       try {
-        const file = join(tmpdir(), this.file);
-        writeFileSync(file, this.script, 'utf8');
+        const file = join(mkdtempSync(join(tmpdir(), 'dhfile-')), this.file);
+        writeFileSync(file, this.script, { encoding: 'utf8', flag: 'wx' });
         const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-STA', '-File', file], { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] });
         this.child = p;
         let isReady = false;

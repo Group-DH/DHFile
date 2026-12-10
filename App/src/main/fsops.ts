@@ -14,9 +14,9 @@ import { Entry, Listing, OpResult, Preview, Properties, TransferRequest, Transfe
 const SYSTEM_NAMES = new Set(['$recycle.bin', 'system volume information', 'pagefile.sys', 'hiberfil.sys', 'swapfile.sys', 'dumpstack.log.tmp', 'dumpstack.log', 'desktop.ini', 'thumbs.db', 'config.msi', '$winreagent', '$windows.~ws', '$windows.~bt', '$sysreset', 'recovery', 'documents and settings', 'ntuser.dat']);
 
 function hiddenNames(dir: string): Promise<Set<string>> {
-  if (process.platform !== 'win32') return Promise.resolve(new Set());
+  if (process.platform !== 'win32' || /["%]/.test(dir)) return Promise.resolve(new Set());
   return new Promise(resolve => {
-    execFile('cmd.exe', ['/d', '/u', '/c', 'dir', '/a:h', '/b', dir], { encoding: 'buffer', windowsHide: true, timeout: 4000, maxBuffer: 16 << 20 }, (_err, stdout) => {
+    execFile('cmd.exe', ['/d', '/u', '/c', 'dir', '/a:h', '/b', `"${dir}"`], { encoding: 'buffer', windowsHide: true, windowsVerbatimArguments: true, timeout: 4000, maxBuffer: 16 << 20 }, (_err, stdout) => {
       const text = Buffer.isBuffer(stdout) ? stdout.toString('utf16le') : '';
       resolve(new Set(text.split(/\r?\n/).map(s => s.trim().toLowerCase()).filter(Boolean)));
     });

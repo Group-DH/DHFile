@@ -27,7 +27,7 @@ export function sanitize(raw: any): Settings {
   s.sidebarWidth = Math.min(480, Math.max(160, Math.round(Number(s.sidebarWidth) || DEFAULT_SETTINGS.sidebarWidth)));
   s.sortDir = s.sortDir < 0 ? -1 : 1;
   if (!['system', 'dark', 'light'].includes(s.theme)) s.theme = DEFAULT_SETTINGS.theme;
-  if (!['nl', 'en'].includes(raw.language)) s.language = systemLanguage();
+  if (!['nl', 'en', 'fr', 'de'].includes(raw.language)) s.language = systemLanguage();
   if (!['details', 'grid'].includes(s.view)) s.view = DEFAULT_SETTINGS.view;
   if (!['small', 'medium', 'large'].includes(s.iconSize)) s.iconSize = DEFAULT_SETTINGS.iconSize;
   if (!['name', 'mtime', 'type', 'size'].includes(s.sortKey)) s.sortKey = DEFAULT_SETTINGS.sortKey;
@@ -40,7 +40,7 @@ export function sanitize(raw: any): Settings {
 }
 
 function systemLanguage(): Settings['language'] {
-  try { return /^nl/i.test(app.getPreferredSystemLanguages()[0] ?? app.getLocale()) ? 'nl' : 'en'; } catch { return 'en'; }
+  try { const code = (app.getPreferredSystemLanguages()[0] ?? app.getLocale()).slice(0, 2).toLowerCase(); return code === 'nl' || code === 'fr' || code === 'de' ? code : 'en'; } catch { return 'en'; }
 }
 
 export function getSettings(): Settings {

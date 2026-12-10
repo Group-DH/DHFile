@@ -90,8 +90,8 @@ const CODE = () => [localApp('Programs', 'Microsoft VS Code', 'Code.exe'), join(
 export const terminalKind = (): 'dhterminal' | 'wt' | 'powershell' => existsSync(DHTERMINAL()) ? 'dhterminal' : existsSync(WT()) ? 'wt' : 'powershell';
 export const hasVsCode = () => !!CODE();
 
-const detached = (file: string, args: string[], cwd?: string) => {
-  const child = spawn(file, args, { detached: true, stdio: 'ignore', windowsHide: false, cwd });
+const detached = (file: string, args: string[], cwd?: string, verbatim = false) => {
+  const child = spawn(file, args, { detached: true, stdio: 'ignore', windowsHide: false, cwd, windowsVerbatimArguments: verbatim });
   child.on('error', () => {});
   child.unref();
 };
@@ -106,7 +106,7 @@ export function openTerminal(dir: string) {
 export function openVsCode(path: string) {
   const code = CODE();
   if (code) detached(code, [path]);
-  else detached('cmd.exe', ['/c', 'code', path]);
+  else if (!/["%]/.test(path)) detached('cmd.exe', ['/d', '/c', 'code', `"${path}"`], undefined, true);
 }
 
 export const openWith = (path: string) => detached('rundll32.exe', ['shell32.dll,OpenAs_RunDLL', path]);

@@ -16,11 +16,12 @@ import { SettingsComponent } from './settings.component';
 import { StateService } from './state.service';
 import { FolderTab, Tab } from './tab';
 import { WindowDotsComponent } from './window-dots.component';
+import { IcarusButtonComponent } from './icarus-button.component';
 
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, FileIconComponent, ExplorerComponent, SettingsComponent, LockScreenComponent, TPipe, WindowDotsComponent],
+  imports: [IconComponent, FileIconComponent, ExplorerComponent, SettingsComponent, LockScreenComponent, TPipe, WindowDotsComponent, IcarusButtonComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
   host: { '[class.dark]': 'state.dark()', '[class.light]': '!state.dark()', '[class.mica]': 'state.mica()', '[class.fullscreen]': 'state.fullscreen()' },
@@ -83,6 +84,7 @@ export class AppComponent {
     this.dragEnd();
   }
   minimizeWindow() { bridge.minimizeWindow(); }
+  summonIcarus(e: { x: number; y: number; done: (result: string) => void }) { bridge.summonIcarus(e.x, e.y).then(r => e.done(r), () => e.done('failed')); }
   closeWindow() { bridge.closeWindow(); }
   dragEnd() { this.dragTab.set(null); this.dropIndex.set(null); }
 

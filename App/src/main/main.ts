@@ -18,9 +18,12 @@ import { shellIcon, stopIcons, warmIcons } from './native-icons';
 import { openWithApp, openWithApps, shellDrag, stopShell, warmShell } from './shell-host';
 import { extOf, normalizePath } from '../shared/files';
 import { AppInfo, Settings, TransferRequest } from '../shared/types';
+import { guardLaunch, testUserData, trustIpc } from './security';
+import { summonIcarus } from './icarus';
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'dhfile', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
-if (process.env['DHFILE_USER_DATA']) app.setPath('userData', process.env['DHFILE_USER_DATA']);
+guardLaunch();
+testUserData('DHFILE_USER_DATA');
 app.setAppUserModelId('com.eliasdehondt.dhfile');
 
 const RENDERER = join(__dirname, '..', '..', 'renderer', 'browser');
@@ -133,6 +136,8 @@ const str = (v: unknown) => String(v ?? '');
 const strs = (v: unknown) => Array.isArray(v) ? v.map(String).filter(Boolean) : [];
 
 function registerIpc() {
+  trustIpc('dhfile://app/');
+  ipcMain.handle('icarus:summon', (e, x: number, y: number) => summonIcarus(winOf(e), Number(x), Number(y)));
   ipcMain.handle('app:info', e => {
     const info: AppInfo = {
       version: app.getVersion(), platform: process.platform, osBuild: Number(release().split('.')[2]) || 0, packaged: app.isPackaged,

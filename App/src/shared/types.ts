@@ -5,7 +5,7 @@
 **/
 
 export type AppTheme = 'system' | 'dark' | 'light';
-export type Language = 'nl' | 'en';
+export type Language = 'nl' | 'en' | 'fr' | 'de';
 export type ViewMode = 'details' | 'grid';
 export type IconSize = 'small' | 'medium' | 'large';
 export type SortKey = 'name' | 'mtime' | 'type' | 'size';

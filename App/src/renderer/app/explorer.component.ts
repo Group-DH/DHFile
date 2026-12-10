@@ -22,7 +22,8 @@ type Dialog =
 const ROW = 30;
 const TILES = { small: { w: 92, h: 98, icon: 44 }, medium: { w: 120, h: 134, icon: 72 }, large: { w: 176, h: 196, icon: 128 } };
 const GRID_PAD = 8;
-const UNITS: Record<string, string[]> = { en: ['B', 'KB', 'MB', 'GB', 'TB'], nl: ['B', 'kB', 'MB', 'GB', 'TB'] };
+const UNITS: Record<string, string[]> = { en: ['B', 'KB', 'MB', 'GB', 'TB'], nl: ['B', 'kB', 'MB', 'GB', 'TB'], fr: ['o', 'Ko', 'Mo', 'Go', 'To'], de: ['B', 'KB', 'MB', 'GB', 'TB'] };
+const LOCALES: Record<string, string> = { en: 'en-GB', nl: 'nl-BE', fr: 'fr-BE', de: 'de-DE' };
 const fmtCache = new Map<string, Intl.DateTimeFormat>();
 let propSeq = 1;
 
@@ -146,10 +147,10 @@ export class ExplorerComponent {
     if (!ms) return '';
     const lang = language();
     let f = fmtCache.get(lang);
-    if (!f) { f = new Intl.DateTimeFormat(lang === 'nl' ? 'nl-BE' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' }); fmtCache.set(lang, f); }
+    if (!f) { f = new Intl.DateTimeFormat(LOCALES[lang] ?? 'en-GB', { dateStyle: 'short', timeStyle: 'short' }); fmtCache.set(lang, f); }
     return f.format(ms);
   }
-  longDate(ms: number) { return ms ? new Intl.DateTimeFormat(language() === 'nl' ? 'nl-BE' : 'en-GB', { dateStyle: 'full', timeStyle: 'medium' }).format(ms) : ''; }
+  longDate(ms: number) { return ms ? new Intl.DateTimeFormat(LOCALES[language()] ?? 'en-GB', { dateStyle: 'full', timeStyle: 'medium' }).format(ms) : ''; }
   placeLabel(id: string) { return id === 'home' ? (this.state.info()?.user ?? t('place.home')) : t(('place.' + id) as TextKey); }
   special(e: Entry) { return e.dir ? this.state.specialOf(e.path) : undefined; }
   isSelected(e: Entry) { return this.tab().selected().has(e.path); }

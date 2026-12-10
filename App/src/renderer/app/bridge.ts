@@ -62,6 +62,7 @@ export const bridge = {
   newWindow: (path?: string) => api.send('window:new', path),
   closeWindow: () => api.send('window:close'),
   minimizeWindow: () => api.send('window:minimize'),
+  summonIcarus: (x: number, y: number): Promise<string> => api.invoke('icarus:summon', x, y),
   setModal: (modal: boolean) => api.send('window:modal', modal),
 
   lockStatus: (): Promise<LockStatus> => api.invoke('lock:status'),
