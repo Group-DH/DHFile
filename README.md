@@ -6,15 +6,20 @@
 
 1. [📘Table of Contents](#📘table-of-contents)
 2. [🖖Introduction](#🖖introduction)
-3. [🔗Links](#🔗links)
+3. [💾Install](#💾install)
+4. [🔗Links](#🔗links)
 
 ---
 
 ## 🖖Introduction
 
-DHFile is a modern tabbed file explorer for Windows by Group DH, in the house style of DHMail and DHTerminal. It does what Windows Explorer does — browse, copy, move, rename, delete, search, preview — with tabs, your own pinned folders, a PIN lock and full control over how it looks. If you want, DHFile also takes over from Explorer: folders, drives and Win + E then open in DHFile.
+DHFile is a modern tabbed file explorer, by Group DH.
 
-I kindly request your thorough examination and absorption of the comprehensive documentation incorporated within the confines of this repository. Your diligent review of the diverse materials provided herein will undoubtedly enhance your understanding of the intricacies and nuances associated with the contents therein.
+## 💾Install
+
+1. Go to the [latest release](https://github.com/Group-DH/DHFile/releases/latest).
+2. Download `DHFile-Setup-vX.Y.Z.exe` and run it.
+3. Done.
 
 Please also see following documents:
 - [LICENSE](LICENSE.md)
