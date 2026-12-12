@@ -13,6 +13,7 @@ import { changePin, idleFor, isUnlocked, lockApp, lockStatus, markActivity, setu
 import { getSettings, saveSettings, settingsPath, watchSettings } from './settings';
 import { readGroupTheme, watchGroupTheme, writeGroupTheme } from './group-theme';
 import { readGroupLanguage, watchGroupLanguage, writeGroupLanguage } from './group-language';
+import { startGroupActivity, trackTransfer } from './group-activity';
 import * as fsx from './fsops';
 import * as sys from './system';
 import { shellIcon, stopIcons, warmIcons } from './native-icons';
@@ -181,7 +182,12 @@ function registerIpc() {
     return { ok: true };
   });
   ipcMain.handle('fs:delete', (_e, paths: string[]) => isUnlocked() ? fsx.remove(strs(paths)) : LOCKED);
-  ipcMain.handle('fs:transfer', (_e, req: TransferRequest) => isUnlocked() ? fsx.transfer({ sources: strs(req?.sources), dest: str(req?.dest), mode: req?.mode === 'move' ? 'move' : 'copy', conflict: req?.conflict ?? 'ask' }) : { ok: false, created: [], failed: [] });
+  ipcMain.handle('fs:transfer', async (_e, req: TransferRequest) => {
+    if (!isUnlocked()) return { ok: false, created: [], failed: [] };
+    const tracker = trackTransfer();
+    try { return await fsx.transfer({ sources: strs(req?.sources), dest: str(req?.dest), mode: req?.mode === 'move' ? 'move' : 'copy', conflict: req?.conflict ?? 'ask' }, (done, total) => tracker.progress(done, total)); }
+    finally { tracker.end(); }
+  });
   ipcMain.handle('fs:props', async (e, id: string, path: string) => {
     if (!isUnlocked()) return null;
     const key = e.sender.id + ':' + id;
@@ -294,6 +300,7 @@ else {
     registerIpc();
     syncGroupTheme();
     syncGroupLanguage();
+    startGroupActivity();
     applyTheme(getSettings());
     watchSettings(s => { applyTheme(s); writeGroupTheme(s.theme); writeGroupLanguage(s.language); broadcast('settings:changed', s); });
     watchGroupTheme(theme => {

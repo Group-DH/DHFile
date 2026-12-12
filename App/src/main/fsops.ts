@@ -125,7 +125,7 @@ async function moveOne(src: string, dest: string) {
   }
 }
 
-export async function transfer(req: TransferRequest): Promise<TransferResult> {
+export async function transfer(req: TransferRequest, onProgress?: (done: number, total: number) => void): Promise<TransferResult> {
   const dest = normalizePath(req.dest);
   const sources = req.sources.map(normalizePath);
   const taken = await namesIn(dest);
@@ -144,7 +144,10 @@ export async function transfer(req: TransferRequest): Promise<TransferResult> {
   const conflicts = plans.filter(p => !p.same && takenLower.has(p.name.toLowerCase())).map(p => p.name);
   if (conflicts.length && req.conflict === 'ask') return { ok: false, conflicts, created: [], failed: result.failed };
 
+  let done = 0;
+  onProgress?.(0, plans.length);
   for (const p of plans) {
+    if (done++) onProgress?.(done - 1, plans.length);
     let name = p.name;
     const clash = takenLower.has(name.toLowerCase());
     if (p.same || (clash && req.conflict === 'keep')) name = uniqueName(name, taken, { copy: p.same, dir: p.dir });
